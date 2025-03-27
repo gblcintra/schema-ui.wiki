@@ -1,4 +1,3 @@
-Welcome to the schema-ui wiki!
 
 ![VTEXIO](https://img.shields.io/badge/-Vtex IO-ff69b4?style=flat-square&logo=vtex)
 ![HTML5](https://img.shields.io/badge/-HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
@@ -7,9 +6,34 @@ Welcome to the schema-ui wiki!
 ![Storybook](https://img.shields.io/badge/-Storybook-20232A?style=flat-square&logo=Storybook)
 ![Yarn](https://img.shields.io/badge/-Yarn-2C8EBB?style=flat-square&logo=yarn&logoColor=white)
 ![NPM](https://img.shields.io/badge/-npm-CB3837?style=flat-square&logo=npm&logoColor=white)
-# Component [Schema]
+# Component [Schema] 🎨
 
-O SchemaUi é um componente React dinâmico que exibe propriedades configuráveis com base em um esquema JSON. Ele permite renderizar diferentes tipos de campos, incluindo seleções, entradas de texto, cores e mais.
+Schema UI é um projeto que fornece um esquema de configuração flexível e altamente personalizável para componentes customizados no VTEX IO. Utilizando React JSON Schema Form, este repositório facilita a criação de interfaces dinâmicas e adaptáveis dentro do ecossistema VTEX.
+
+### 📌 Recursos
+✅ Definição clara de types para cada propriedade <br/>
+✅ Uso de widgets personalizados para melhorar a experiência de edição<br/>
+✅ Implementação de dependencies e oneOf para configurações condicionais<br/>
+✅ Suporte a uploads, seleções, datas, arrays e muito mais<br/>
+
+
+### 🔧 Como Usar
+1. Clone o repositório:
+```sh
+git clone https://github.com/gblcintra/schema-ui.git
+cd schema-ui
+```
+
+2. Instale as dependências:
+
+```sh
+yarn install
+```
+
+3. Execute o Storybook para visualizar os componentes:
+```sh
+yarn storybook
+```
 
 ### Schema
 nomeação de componentes na interface (store\interfaces.json)
@@ -19,9 +43,7 @@ nomeação de componentes na interface (store\interfaces.json)
     "component": "SchemaUi"
   }
 ```
-## 🚀 How to use
-
-#### in store theme
+## 🚀 Como usar no store theme
 
 ```jsx
 ...
@@ -37,7 +59,7 @@ nomeação de componentes na interface (store\interfaces.json)
 }
 ```
 
-## Configuration
+## Configuralçao
 
 1. Adicione o aplicativo Login às dependências do seu tema no arquivo `manifest.json`:
 
@@ -569,6 +591,9 @@ SchemaUi.schema = {
   }}
 />
 ```
+
+📖 Documentação
+Para mais detalhes sobre a estrutura do schema, consulte a [documentação oficial do rjsf](https://github.com/rjsf-team/react-jsonschema-form).
 
 ## 🤝 Contribuição
 - [Gabriel Cintra](https://github.com/gblcintra) - contato.gabrielcintra@gmail.com
