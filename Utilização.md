@@ -146,7 +146,7 @@ SchemaUi.schema = {
   }
 }
  ```
- ![Campo NULL](https://img001.prntscr.com/file/img001/YN66XbXlSq2_usT6dnaqgw.png)
+ ![Campo NULL](https://github.com/gblcintra/schema-ui/blob/main/docs/images/null.png)
 
 #### `textProps`
 Campos de texto
@@ -193,7 +193,7 @@ SchemaUi.schema = {
   }
 }
  ```
-![Campos String](https://img001.prntscr.com/file/img001/g2Sy3q86S0-Z8y-E4UZ_UA.png)
+![Campos String](https://github.com/gblcintra/schema-ui/blob/main/docs/images/string.png)
 
 #### `dataProps`
 Campos de data
@@ -257,7 +257,7 @@ SchemaUi.schema = {
   }
 }
  ```
-![Campos de Data](https://img001.prntscr.com/file/img001/7AMNAOTdR92Qota1jA0eFA.png)
+![Campos de Data](https://github.com/gblcintra/schema-ui/blob/main/docs/images/datatype.png)
 
 #### `selectProps`
 ##### Configuração dinâmica com dependências
@@ -329,7 +329,7 @@ SchemaUi.schema = {
   }
 }
  ```
-![Campos de Seleções](https://img001.prntscr.com/file/img001/gnNxvgcuQ0WAFl5aEc0nxQ.png)
+![Campos de Seleções](https://github.com/gblcintra/schema-ui/blob/main/docs/images/selecttype.png)
 
 #### `restrictProps`
 Restringir campos (ocultos, desativados ou só de leitura)
@@ -378,7 +378,7 @@ SchemaUi.schema = {
   }
 }
  ```
- ![Campos de Restritos](https://img001.prntscr.com/file/img001/MBk9z-3ZTn6qfXDRAogQag.png)
+ ![Campos de Restritos](https://github.com/gblcintra/schema-ui/blob/main/docs/images/restricttype.png)
 
 
 #### `arrayItem`
@@ -431,8 +431,8 @@ SchemaUi.schema = {
   }
 }
  ```
-![Campos de Array](https://img001.prntscr.com/file/img001/YSykZ0_ASrKieCMyl12fxg.png)
-![Campos de Item do Array](https://img001.prntscr.com/file/img001/IhTJYcKEQbqtQztjBcitKg.png)
+![Campos de Array](https://github.com/gblcintra/schema-ui/blob/main/docs/images/array.png)
+![Campos de Item do Array](https://github.com/gblcintra/schema-ui/blob/main/docs/images/arraytype.png)
 
 #### `uploadItem`
 Campo de upload de Imagens
@@ -457,7 +457,7 @@ SchemaUi.schema = {
   }
 }
  ```
-![Campos de Upload de imagem](https://img001.prntscr.com/file/img001/deFS9JA3SDSDdNsqMHDUww.png)
+![Campos de Upload de imagem](https://github.com/gblcintra/schema-ui/blob/main/docs/images/upload-image.png)
 
 #### `uploadFile`
 Campo de upload de arquivos
@@ -481,7 +481,7 @@ SchemaUi.schema = {
   }
 }
  ```
-![Campos de Upload de Arquivos](https://img001.prntscr.com/file/img001/cNSyNzdqQ72_zBZ9MA7PcQ.png)
+![Campos de Upload de Arquivos](https://github.com/gblcintra/schema-ui/blob/main/docs/images/upload-file.png)
 
 #### `showMoreConfig`
 Certas configurações podem ser mostradas condicionalmente com base no estado de outros campos. Por exemplo, um campo showMoreConfig revelará campos adicionais como numberItem quando ativado.
@@ -542,9 +542,370 @@ SchemaUi.schema = {
   },
 }
  ```
- ![Campos de numeros](https://img001.prntscr.com/file/img001/VOpZGSx2Q0KZcyujGXt2jg.png)
+ ![Campos de numeros](https://github.com/gblcintra/schema-ui/blob/main/docs/images/number.png)
 
-### Estilização campos do Site Edito usando Tachyons
+## Widgets Custons do Site Editor
+### Tipagem para onChange e Registry
+```jsx
+  type OnChange = (val: any) => void
+
+  type RegisteredComponent<P = any> = ComponentType<P> & {
+    SchemaField?: {
+      defaultProps?: {
+        autoFocus?: boolean
+        disabled?: boolean
+        registry?: Registry
+        readonly?: boolean
+        uiSchema?: {
+          'ui:widget'?: string
+        }
+        formData?: string
+        name?: string
+        onChange?: OnChange
+      }
+    }
+  }
+  interface Registry {
+    [key: string]: RegisteredComponent
+  }
+```
+
+#### `ui:widget(CUSTOM: widgetCustomUploadImage)`
+O widgetCustomUploadImage é um widget customizado que encapsula o `image-uploader` padrão do Site Editor, permitindo:
+- Controle total sobre a renderização
+- Customização de layout
+- Encapsulamento de lógica adicional
+- Reutilização estruturada via `registry`
+Ele utiliza o `SchemaField` interno do rjsf-team no projeto react-jsonschema-form para manter compatibilidade total com o ecossistema do schema.
+
+---
+
+| Propriedade               | Tipo     | Descrição                                               |
+| ------------------------- | -------- | ------------------------------------------------------- |
+| `widgetCustomUploadImage` | `string` | Campo de upload de imagem utilizando widget customizado |
+
+---
+
+### 💻 Implementação no Schema
+
+```jsx
+SchemaUi.schema = {
+  title: 'Configuração do schema',
+  type: 'object',
+  properties: {
+    widgetCustomUploadImage: {
+      type: 'string',
+      title: 'Widget Upload Customizado',
+      widget: {
+        'ui:widget': ({
+          schema,
+          value,
+          onChange,
+          registry,
+        }: { schema: any, value: any, onChange: OnChange, registry: Registry }) => {
+
+          const SchemaField = registry.fields.SchemaField as RegisteredComponent
+
+          return (
+            <div className="custom-widget">
+              <SchemaField
+                name="imageChoice"
+                schema={{
+                  type: 'string',
+                  title: schema.title,
+                }}
+                uiSchema={{
+                  'ui:widget': 'image-uploader',
+                }}
+                formData={value || ''}
+                registry={registry}
+                onChange={(url: string) => onChange(url)}
+              />
+            </div>
+          )
+        }
+      },
+    }
+  }
+}
+ ```
+
+⚙️ Funcionamento Técnico
+
+1. O widget intercepta as props padrão do RJSF:
+- `schema`
+- `value`
+- `onChange`
+- `registry`
+2. Recupera o `SchemaField` via `registry.fields`.
+3. Renderiza internamente um campo padrão do tipo `string`.
+4. Injeta o widget `image-uploader`.
+5. Repassa o valor para o formulário via `onChange`.
+
+🎯 Quando Utilizar
+
+Use `widgetCustomUploadImage` quando precisar:
+- Adicionar layout customizado ao upload
+- Incluir validações adicionais
+- Adicionar preview customizado
+- Encapsular regras de negócio
+- Criar múltiplos comportamentos reaproveitáveis
+
+🧠 Diferença para `ui:widget: image-uploader`
+
+| image-uploader padrão | widgetCustomUploadImage |
+| --------------------- | ----------------------- |
+| Uso direto            | Uso encapsulado         |
+| Sem lógica adicional  | Permite lógica custom   |
+| Layout padrão         | Layout customizável     |
+
+![Campos de Upload de Arquivos](https://github.com/gblcintra/schema-ui/blob/main/docs/images/widgetCustomImage.png)
+
+#### `ui:widget (CUSTOM: widgetCustomText)`
+
+O `widgetCustomText` é um widget customizado que encapsula o `text` padrão do Site Editor, permitindo:
+
+- Controle total sobre a renderização  
+- Customização de layout  
+- Uso dinâmico de `description` como placeholder  
+- Encapsulamento de lógica adicional  
+- Reutilização estruturada via `registry`  
+
+Ele utiliza o `SchemaField` interno do rjsf-team no projeto react-jsonschema-form para manter compatibilidade total com o ecossistema do schema.
+
+---
+
+| Propriedade        | Tipo     | Descrição                                    |
+| ------------------ | -------- | -------------------------------------------- |
+| `widgetCustomText` | `string` | Campo de texto utilizando widget customizado |
+
+---
+
+### 💻 Implementação no Schema
+
+```tsx
+SchemaUi.schema = {
+  title: 'Configuração do schema',
+  type: 'object',
+  properties: {
+    widgetCustomText: {
+      type: 'string',
+      title: 'Widget Texto Customizado',
+      description: 'Esse é um exemplo de widget customizado para um campo de texto.',
+      widget: {
+        'ui:widget': ({
+          schema,
+          value,
+          onChange,
+          registry,
+        }: { schema: any, value: any, onChange: OnChange, registry: Registry }) => {
+
+          const SchemaField = registry.fields.SchemaField as RegisteredComponent
+
+          return (
+            <div className="custom-widget">
+              <SchemaField
+                name="textChoice"
+                schema={{
+                  type: 'string',
+                  title: schema.title,
+                }}
+                uiSchema={{
+                  'ui:widget': 'text',
+                  'ui:placeholder': schema.description,
+                }}
+                formData={value || ''}
+                registry={registry}
+                onChange={(value: string) => onChange(value)}
+              />
+            </div>
+          )
+        }
+      },
+    }
+  }
+```
+⚙️ Funcionamento Técnico
+
+1. O widget intercepta as props padrão do RJSF:
+- `schema`
+- `value`
+- `onChange`
+- `registry`
+2. Recupera o `SchemaField` via `registry.fields`.
+3. Renderiza internamente um campo padrão do tipo `string`.
+4. Injeta o widget `text`.
+5. Define dinamicamente o `placeholder` utilizando `schema.description`.
+6. Repassa o valor para o formulário via `onChange`.
+
+🎯 Quando Utilizar
+
+Use `widgetCustomText` quando precisar:
+- Controlar dinamicamente o placeholder
+- Adicionar layout customizado ao input
+- Incluir validações adicionais
+- Adicionar preview customizado
+- Encapsular regras de negócio
+- Criar múltiplos comportamentos reaproveitáveis
+
+🧠 Diferença para `ui:widget: text`
+
+| text padrão                   | widgetCustomText                |
+| ----------------------------- | ------------------------------- |
+| Uso direto                    | Uso encapsulado                 |
+| Placeholder fixo via uiSchema | Placeholder dinâmico via schema |
+| Sem lógica adicional          | Permite lógica custom           |
+| Layout padrão                 | Layout customizável             |
+
+![Campos de Upload de Arquivos](https://github.com/gblcintra/schema-ui/blob/main/docs/images/widgetCustomText.png)
+
+
+
+#### `ui:widget (CUSTOM: widgetCustomSelect)`
+
+O `widgetCustomSelect` é um widget customizado que encapsula o `select` padrão do Site Editor, permitindo:
+
+- Carregamento dinâmico de opções via API
+- Cache em memória para evitar múltiplas requisições
+- Controle total da renderização
+- Encapsulamento de lógica assíncrona
+- Reutilização estruturada via `registry`
+
+Ele utiliza o `SchemaField` interno do rjsf-team no projeto react-jsonschema-form para manter compatibilidade total com o ecossistema do schema.
+
+---
+
+### 🧩 Propriedade
+
+| Propriedade          | Tipo     | Descrição                                                |
+| -------------------- | -------- | -------------------------------------------------------- |
+| `widgetCustomSelect` | `string` | Campo select com opções carregadas dinamicamente via API |
+
+---
+
+### 💻 Implementação no Schema
+
+```tsx
+let cachedNames: string[] | null = null
+let isFetching: boolean = false
+
+SchemaUi.schema = {
+  title: 'Configuração do schema',
+  type: 'object',
+  properties: {
+    widgetCustomSelect: {
+      type: 'string',
+      title: 'Widget Select Customizado',
+      widget: {
+        'ui:widget': ({
+          schema,
+          value,
+          onChange,
+          registry
+        }: { schema: any, value: any, onChange: OnChange, registry: Registry }) => {
+
+          const SchemaField = registry.fields.SchemaField as RegisteredComponent
+
+          if (!cachedNames && !isFetching) {
+            isFetching = true
+
+            fetch('/api/catalog_system/pub/category/tree/2')
+              .then(res => res.json())
+              .then((data: any[]) => {
+                cachedNames = data.map(i => i.name).slice(0, 5)
+                isFetching = false
+                // força re-render do RJSF
+                onChange(value)
+              })
+              .catch((err) => {
+                cachedNames = []
+                isFetching = false
+                console.error("💚🐛  ~ Erro ao buscar opções:", err)
+              })
+          }
+
+          const options =
+            cachedNames === null
+              ? ['Carregando...']
+              : (cachedNames as string[]).length
+                ? cachedNames
+                : ['Sem opções']
+
+          return (
+            <div className="custom-widget">
+              <SchemaField
+                name="selectChoice"
+                schema={{
+                  type: 'string',
+                  title: schema.title,
+                  enum: options
+                }}
+                uiSchema={{
+                  'ui:widget': 'select',
+                }}
+                formData={value || ''}
+                registry={registry}
+                onChange={(option: string) => onChange(option)}
+              />
+            </div>
+          )
+        },
+      },
+    },
+  }
+
+```
+
+⚙️ Funcionamento Técnico
+
+1. O widget intercepta as props padrão do RJSF:
+- `schema`
+- `value`
+- `onChange`
+- `registry`
+2. Utiliza variáveis externas (`cachedNames` e `isFetching`) para:
+- Evitar múltiplas requisições simultâneas
+- Manter cache em memória
+- Melhorar performance
+3. Realiza requisição para:
+   ```tsx
+      /api/catalog_system/pub/category/tree/2
+   ```
+4. Mapeia os nomes retornados e limita os resultados (ex:`slice(0, 5)`).
+5. Atualiza o enum dinamicamente no `SchemaField`.
+6. Força re-render via `onChange` após carregamento.
+
+---
+🔄 Estados Possíveis
+
+| Estado         | Resultado no Select |
+| -------------- | ------------------- |
+| null           | "Carregando..."     |
+| Array vazio    | "Sem opções"        |
+| Array populado | Lista dinâmica      |
+---
+🎯 Quando Utilizar
+
+Use `widgetCustomSelect` quando precisar:
+- Popular selects via API externa
+- Trabalhar com dados dinâmicos do VTEX
+- Evitar múltiplas requisições desnecessárias
+- Criar comportamento inteligente com cache
+- Encapsular lógica assíncrona dentro do schema
+
+🧠 Diferença para `ui:widget: select`
+
+| select padrão  | widgetCustomSelect |
+| -------------- | ------------------ |
+| Enum fixo      | Enum dinâmico      |
+| Sem fetch      | Com fetch API      |
+| Sem cache      | Cache em memória   |
+| Render simples | Render inteligente |
+
+![Campos de Upload de Arquivos](https://github.com/gblcintra/schema-ui/blob/main/docs/images/widgetCustomSelect.png)
+
+
+### Estilização campos do Site Editor usando Tachyons
 #### `widget classNames `
 ##### Dynamic Configuration with Dependencies
 Utiliza as classes do Tachyons para estilizar o bloco do site editor e deixa com a aparência mais agradável.
@@ -567,8 +928,7 @@ SchemaUi.schema = {
   }
 }
  ```
-
- ![Campos de Class Style](https://img001.prntscr.com/file/img001/4sHRL5dgT6-nqiQ7bzScmQ.png)
+ ![Campos de Class Style](https://github.com/gblcintra/schema-ui/blob/main/docs/images/class.png)
 
 ## 📌 Exemplo Completo de implementação em componentes
 
@@ -625,3 +985,4 @@ Sinta-se à vontade para contribuir com melhorias! Basta abrir uma issue ou pull
 5. Abra um Pull Request no GitHub.
 
 Se você encontrou algum bug ou tem uma sugestão, abra uma issue ou um pull request!
+
